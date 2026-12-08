@@ -4,7 +4,7 @@ Seasonal formula: forecast(h days ahead) = normal for the target date
                   + w1*anomaly today + w2*anomaly yesterday + w3*mean anomaly days 2-6 before
                   + w4*mean anomaly days 7-13 before + w5,
 with one set of 5 weights per horizon (1, 3, 7), season and zone (coast / offshore). All in log10(chl-a) of Copernicus L4.
-Same steps as the notebook, on the page's area (so the forecast also covers the Sulina mouth north of 45.2 N).
+Same steps and the same box as the notebook (BBOX = [28.5, 43.3, 31.0, 45.2]), so the model is notebook 04's model.
 
 Saves data/forecast/model.npz. Run from the workflow with "fit forecast" ticked (about 10-20 minutes).
 """
@@ -18,8 +18,8 @@ import pandas as pd
 from scipy.ndimage import distance_transform_edt
 
 HERE = Path(__file__).parent
-GRID = json.loads((HERE / 'config.json').read_text())['grid']
 MY_L4 = 'cmems_obs-oc_blk_bgc-plankton_my_l4-gapfree-multi-1km_P1D'
+BBOX = [28.5, 43.3, 31.0, 45.2]                     # notebook 04, 4.2: west, south, east, north
 HORIZONS = [1, 3, 7]
 SEASON_OF_MONTH = {12: 'winter', 1: 'winter', 2: 'winter', 3: 'spring', 4: 'spring', 5: 'spring',
                    6: 'summer', 7: 'summer', 8: 'summer', 9: 'autumn', 10: 'autumn', 11: 'autumn'}
@@ -35,8 +35,8 @@ import copernicusmarine
 print('Downloading Copernicus L4 2014-2025 ...')
 l4 = copernicusmarine.open_dataset(
     dataset_id=MY_L4, variables=['CHL'],
-    minimum_longitude=GRID['lon_w'], maximum_longitude=GRID['lon_e'],
-    minimum_latitude=GRID['lat_s'], maximum_latitude=GRID['lat_n'],
+    minimum_longitude=BBOX[0], maximum_longitude=BBOX[2],
+    minimum_latitude=BBOX[1], maximum_latitude=BBOX[3],
     start_datetime='2014-01-01T00:00:00', end_datetime='2025-12-31T23:59:59',
     service='arco-time-series',
     username=os.environ.get('CMEMS_USER'), password=os.environ.get('CMEMS_PASSWORD'))
