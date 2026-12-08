@@ -35,7 +35,7 @@ MAX_UPGRADES_PER_RUN = 60    # NRT days re-made as MY per run, once the final ve
 # centre of every pixel of the page grid (rows go north -> south, like the PNG)
 GRID_LONS = GRID['lon_w'] + (np.arange(GRID['nx']) + 0.5) * (GRID['lon_e'] - GRID['lon_w']) / GRID['nx']
 GRID_LATS = GRID['lat_n'] - (np.arange(GRID['ny']) + 0.5) * (GRID['lat_n'] - GRID['lat_s']) / GRID['ny']
-SEA = np.array(Image.open(HERE.parent / 'site' / 'static' / 'masca.png')) > 0      # same mask as the page
+SEA = np.array(Image.open(HERE.parent / 'site' / 'static' / 'legacy' / 'masca.png')) > 0      # same mask as the page
 
 
 def encode(chl):
@@ -149,7 +149,9 @@ def main():
         Image.fromarray(rgb, 'RGB').save(out / 'days' / (day + '.png'), optimize=True)
 
         sea_pixels = SEA.sum()
+        clear_l3 = layers['l3'][SEA & (l3_codes > 0)]
         index['zile'][day] = {
+            'med3': round(float(np.median(clear_l3)), 3) if clear_l3.size else None,   # median of Copernicus L3, mg/m3
             's': 'NRT' if 'nrt' in versions.values() else 'MY',      # NRT if any layer is still provisional
             'l3': round(float((l3_codes > 0).sum() / sea_pixels * 100), 1),
             'l4': round(float((l4_codes > 0).sum() / sea_pixels * 100), 1),

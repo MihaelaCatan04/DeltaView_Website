@@ -6,32 +6,168 @@
 <title>DeltaView</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1418);--ink:light-dark(#0f1d24,#e6eef1);--mut:light-dark(#4d5f68,#9fb2ba);--line:light-dark(#dfe6e9,#22323a);--deep:#0b2a3c;--deep2:#12405a;--acc:#e4572e;--land:light-dark(#d9d4cc,#3a3a36);--nodata:light-dark(#eef2f3,#18242a);--card:light-dark(#f7f9fa,#111d23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{background:var(--deep);color:#eaf3f6;padding:14px max(5vw,16px);position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.brand{font:700 22px/1 Archivo,sans-serif;letter-spacing:-.02em}
+.top nav{display:flex;gap:16px;flex-wrap:wrap}
+.top nav a{color:#cfe2e9;text-decoration:none;font-size:15px}
+.top nav a:hover{color:#fff;text-decoration:underline}
+.lang{margin-left:auto;display:flex;border:1px solid #3f6a80;border-radius:8px;overflow:hidden}
+.lang button{background:none;border:0;color:#cfe2e9;font:600 14px Inter,sans-serif;padding:8px 12px;min-height:38px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#e6f1f5;color:var(--deep)}
+.hero{background:linear-gradient(var(--deep),var(--deep2));color:#eef6f8;padding-top:clamp(18px,2.4vw,32px);padding-bottom:20px}
+.hero h1{font-size:clamp(28px,3.4vw,40px);max-width:32ch;text-wrap:balance}
+.hero p{margin:12px 0 0;max-width:68ch;color:#c9dde4}
+.stamp{margin-top:10px;font-size:14px;color:#a9c6d1}
+.proj h2{font-size:clamp(26px,3.2vw,38px)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;margin-top:22px}
+@media(max-width:860px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.proj h3{font-size:19px;margin-bottom:8px}
+.proj .lead2{font-size:17px;margin:0;max-width:62ch}
+.proj ol,.proj ul{margin:0;padding-left:22px}
+.proj li{margin:5px 0}
+.key{margin-top:16px;border-left:3px solid var(--deep2);padding:6px 0 6px 14px;max-width:62ch}
+.msteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:10px;counter-reset:st}
+.mstep{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 16px;font-size:15px;counter-increment:st}
+.mstep b{display:block;font:700 16px Archivo,sans-serif;margin-bottom:4px}
+.mstep b::before{content:counter(st) ". ";color:var(--deep2)}
+.mstep p{margin:0;color:var(--mut)}
+.lims li::marker{color:var(--acc)}
+.mapsec{padding-top:22px}
+.grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--nodata);aspect-ratio:826/667;touch-action:none;cursor:grab}
+.mapbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.mapbox .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mut);font-size:15px}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 20px Inter,sans-serif;cursor:pointer}
+.readout{position:absolute;left:10px;bottom:10px;background:color-mix(in srgb,var(--bg) 92%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;min-height:34px}
+.panel{display:grid;gap:16px}
+.box{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card)}
+.box h3{font-size:17px;margin-bottom:10px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;background:none;border:0;color:var(--ink);font:500 15px Inter,sans-serif;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px;font:500 14px Inter,sans-serif;cursor:pointer;min-height:38px}
+.chip small{color:var(--mut);margin-left:4px}
+.chip[aria-pressed=true]{border-color:var(--deep);background:color-mix(in srgb,var(--deep) 12%,var(--bg));box-shadow:inset 0 0 0 1px var(--deep)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{border-left:2px solid var(--line);padding-left:10px}
+.stats b{display:block;font:700 22px/1.1 Archivo,sans-serif}
+.stats span{font-size:13px;color:var(--mut)}
+.legend canvas{width:100%;height:14px;border-radius:3px;display:block}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.keys{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin-top:10px}
+.keys i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.days{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.dayhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dayhead b{font:700 19px Archivo,sans-serif}
+.dayhead small{color:var(--mut);font-size:13px}
+.slide{display:flex;align-items:center;gap:8px;margin-top:8px}
+.slide button{width:40px;height:40px;flex:none;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer}
+.slide button:disabled{opacity:.4;cursor:default}
+.slide input{flex:1;min-width:0;accent-color:var(--deep);height:28px;cursor:pointer}
+.dticks{display:flex;justify-content:space-between;margin:2px 104px 0 56px;font-size:12px;color:var(--mut)}
+.dticks span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;width:0;height:34px;white-space:nowrap;cursor:pointer}
+.dticks i{display:block;width:6px;border-radius:2px;background:var(--deep2)}
+.ver table{font-size:14px}
+.ver td,.ver th{padding:6px 5px}
+.ver tr[data-s]{cursor:pointer}
+.ver tr[data-s]:hover td,.ver tr.sel td{background:color-mix(in srgb,var(--deep) 9%,transparent)}
+.ver .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 10px;font-size:13px;color:var(--mut)}
+.ver .sum div{border-left:2px solid var(--line);padding-left:10px}
+.ver .sum b{font:700 20px Archivo,sans-serif;display:block;color:var(--ink)}
+.how{margin-top:12px;font-size:14px}.how summary{cursor:pointer;font-weight:600;color:var(--deep2)}.how p{margin:8px 0 0;max-width:75ch}
+.ver .stday td:first-child{font-weight:600}
+.ver .stday td:first-child::after{content:" ●";color:var(--acc)}
+.ver .warn{color:light-dark(#8a2f15,#ffb59d)}
+label.tog{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px;cursor:pointer}
+label.tog input{width:18px;height:18px}
+/* [DeltaView live] date picker for "Corecția noastră" */
+.datepick{display:flex;gap:8px;align-items:center;margin-top:12px}
+.datepick input{flex:1;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;padding:0 10px}
+.datepick button{width:40px;height:40px;flex:none;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer}
+.datepick button:disabled{opacity:.4;cursor:default}
+.alt{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sec h2{font-size:clamp(26px,3.2vw,38px);max-width:30ch;text-wrap:balance}
+.lead{max-width:70ch;color:var(--mut);margin:12px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:26px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.rows{display:grid;gap:12px}
+.row small{white-space:nowrap}
+.row{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.track{position:relative;height:22px;border-radius:4px;background:color-mix(in srgb,var(--line) 60%,transparent)}
+.one{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55}
+.bar{position:absolute;top:5px;height:12px;border-radius:6px;background:color-mix(in srgb,var(--deep2) 35%,transparent)}
+.dot{position:absolute;top:3px;width:16px;height:16px;border-radius:50%;background:var(--deep2);transform:translateX(-50%);border:2px solid var(--bg)}
+.row.off .dot{background:var(--acc)}
+.row.off .bar{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+.axis{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) auto;gap:10px;font-size:13px;color:var(--mut)}
+.axis div{position:relative;height:18px}
+.axis div span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}
+.tipt{border-bottom:1px dotted currentColor;cursor:help}
+.tipt::after{content:" ⓘ";font-size:.8em;color:var(--mut)}
+#tip{position:fixed;z-index:20;background:var(--deep);color:#eef6f8;font-size:14px;line-height:1.45;padding:10px 12px;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.25);pointer-events:none}
+.callout{border-left:3px solid var(--acc);padding:4px 0 4px 14px;margin-top:22px;max-width:75ch}
+.fcgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;margin-top:26px}
+@media(max-width:860px){.fcgrid{grid-template-columns:minmax(0,1fr)}}
+.badge{display:inline-block;background:color-mix(in srgb,var(--acc) 16%,var(--bg));color:light-dark(#8a2f15,#ffb59d);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;margin-bottom:12px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+@media(max-width:600px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.step{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card);font-size:14px}
+.step b{display:block;font:700 15px Archivo,sans-serif;margin-bottom:4px}
+ul.clean{margin:10px 0 0;padding-left:20px}
+ul.clean li{margin:6px 0}
+.foot{background:var(--deep);color:#cfe2e9;font-size:14px}
+.foot h2{color:#fff;font-size:24px;margin-bottom:12px}
+.foot .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:760px){.foot .cols{grid-template-columns:minmax(0,1fr)}}
+.foot b{color:#fff;display:block;margin-bottom:6px}
+.foot p{margin:0 0 8px}
+</style>
 </head>
 <body>
-
 <header class="top"><div class="wrap">
   <span class="brand">DeltaView</span>
   <nav><a href="#proiect" data-i="navProj">Proiectul</a><a href="#harta" data-i="navMap">Harta</a><a href="#validare" data-i="navVal">Validare</a><a href="#prognoza" data-i="navFc">Prognoză</a><a href="#despre" data-i="navAbout">Despre</a></nav>
   <div class="lang" role="group" aria-label="Limba / Language"><button id="bRo" aria-pressed="true">RO</button><button id="bEn" aria-pressed="false">EN</button></div>
 </div></header>
 <section class="hero band"><div class="wrap">
-  <h1 data-i="heroT">Calitatea apei pe coasta românească, văzută din satelit</h1>
+  <h1 data-i="heroT"></h1>
   <p data-i="heroP"></p>
   <div class="stamp" id="stamp" aria-live="polite"></div>
 </div></section>
 
 <section class="band proj" id="proiect"><div class="wrap">
-  <h2 data-i="pjT">Ce am făcut și cum am calculat</h2>
+  <h2 data-i="pjT"></h2>
   <div class="pgrid">
-    <div><h3 data-i="pjScop">Scop</h3><p class="lead2" data-i="pjScopP"></p><div class="key" data-h="pjKey"></div></div>
-    <div><h3 data-i="pjOb">Obiective</h3><ol data-h="pjObL"></ol></div>
+    <div><h3 data-i="pjScop"></h3><p class="lead2" data-i="pjScopP"></p><div class="key" data-h="pjKey"></div></div>
+    <div><h3 data-i="pjOb"></h3><ol data-h="pjObL"></ol></div>
   </div>
-  <h3 style="margin-top:30px" data-i="pjMet">Metode, pas cu pas</h3>
+  <h3 style="margin-top:30px" data-i="pjMet"></h3>
   <div class="msteps" data-h="pjMetL"></div>
   <div class="pgrid">
-    <div><h3 data-i="pjLim">Limitări</h3><ul class="lims" data-h="pjLimL"></ul></div>
-    <div><h3 data-i="pjImp">Îmbunătățiri posibile</h3><ul data-h="pjImpL"></ul></div>
+    <div><h3 data-i="pjLim"></h3><ul class="lims" data-h="pjLimL"></ul></div>
+    <div><h3 data-i="pjImp"></h3><ul data-h="pjImpL"></ul></div>
   </div>
 </div></section>
 
@@ -41,18 +177,24 @@
       <canvas id="cv" aria-label="Harta" role="img"></canvas>
       <div class="msg" id="mapmsg" data-i="loading">Se încarcă hărțile…</div>
       <div class="zoom"><button id="zin" aria-label="Zoom +">+</button><button id="zout" aria-label="Zoom −">−</button><button id="zres" aria-label="Reset" style="font-size:14px">⟲</button></div>
-      <div class="readout num" id="readout" data-i="hover">Treci cu mouse-ul peste hartă</div>
+      <div class="readout num" id="readout" data-i="hover"></div>
     </div>
-    <div class="keys" id="keys"></div>
+    <div class="keys"><span><i style="background:var(--land)"></i><span data-i="kLand"></span></span><span><i style="background:var(--nodata);border:1px solid var(--line)"></i><span data-i="kCloud"></span></span><span><i style="background:var(--acc);border-radius:50%"></i><span data-i="kBuoy"></span></span><span id="kCoast" hidden><i style="background:#7b3fa0;transform:rotate(45deg) scale(.85)"></i><span data-i="kCoast"></span> <small style="color:var(--mut)">· <span data-i="kCbHint"></span></small></span><span id="kProbe" hidden><i style="background:#fff;border:2px solid #0f1d24;border-radius:50%"></i><span id="kProbeT"></span></span></div>
     <div class="box ver" style="margin-top:16px" id="ver" hidden>
       <h3 id="verT"></h3>
       <div class="sum" id="verSum"></div>
-      <div class="scroll"><table><thead><tr><th data-i="thSt">Stația</th><th data-i="thHr">Ora</th><th data-i="thLab">Laborator</th><th data-i="thSat">Satelit</th><th data-i="thRat">Sat / lab</th></tr></thead><tbody id="verBody"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th data-i="thSt"></th><th data-i="thHr"></th><th data-i="thLab"></th><th data-i="thSat"></th><th data-i="thRat"></th></tr></thead><tbody id="verBody"></tbody></table></div>
       <p class="note" id="verNote"></p>
       <details class="how"><summary data-i="howT"></summary><p data-i="howP1"></p><p data-i="howP2"></p><p data-i="howP3"></p></details>
     </div>
+    <div class="box ver" style="margin-top:16px" id="storm" hidden>
+      <h3 id="stT"></h3>
+      <p class="note" style="margin:0 0 12px" id="stP"></p>
+      <div class="scroll"><table><thead><tr><th data-i="thDay"></th><th data-i="thWind"></th><th data-i="thGust"></th><th data-i="thCovS"></th><th data-i="thT2"></th></tr></thead><tbody id="stBody"></tbody></table></div>
+      <p class="note" data-i="stNote"></p>
+    </div>
     <div class="box ver" style="margin-top:16px" id="cbBox" hidden>
-      <h3 data-i="cbT">Clorofila la balizele de coastă, 2024</h3>
+      <h3 data-i="cbT"></h3>
       <div class="seg" role="group" id="cbTabs" style="max-width:360px;margin:6px 0 10px"></div>
       <div style="position:relative"><canvas id="cbCv" style="width:100%;height:230px;display:block" aria-label="Grafic clorofilă" role="img"></canvas></div>
       <div class="keys" style="margin-top:6px"><span><i style="background:#3b6e8f;height:3px;vertical-align:3px"></i><span data-i="cbLegB"></span></span><span><i style="background:var(--acc);border-radius:50%"></i><span data-i="cbLegS"></span></span><span class="num" id="cbRead" style="margin-left:auto"></span></div>
@@ -63,13 +205,12 @@
   </div>
   <div class="panel">
     <div class="box">
-      <div class="seg" role="group"><button id="mRaw" aria-pressed="false" data-i="mRaw">Copernicus L3</button><button id="mCor" aria-pressed="true" data-i="mCor">Corecția noastră</button></div>
-      <h3 style="margin-top:16px" data-i="when">Ziua</h3>
-      <div class="datepick"><button id="dBack" aria-label="Ziua anterioară">‹</button><input type="date" id="date" aria-label="Ziua"><button id="dFwd" aria-label="Ziua următoare">›</button></div>
-      <p class="note" id="dateNote" style="margin-top:6px"></p>
-      <h3 style="margin-top:16px" data-i="which">Ce hartă</h3>
+      <div class="seg" role="group"><button id="vChl" aria-pressed="true" data-i="chl"></button><button id="vTur" aria-pressed="false" data-i="tur"></button></div>
+      <h3 style="margin-top:16px" data-i="which"></h3>
       <div class="chips" id="chips"></div>
-      <label class="tog" id="srcTog" hidden><input type="checkbox" id="src"> <span id="srcTogT"></span></label>
+      <!-- [DeltaView live] date picker, only for "Corecția noastră" -->
+      <div class="datepick" id="corPick" hidden><button id="cBack" aria-label="‹">‹</button><input type="date" id="cDate" aria-label="Ziua"><button id="cFwd" aria-label="›">›</button></div>
+      <label class="tog" id="ageTog" hidden><input type="checkbox" id="age"> <span data-i="age"></span></label>
       <div class="days" id="days" hidden>
         <div class="dayhead"><b class="num" id="dayLab">–</b><small id="dayInfo"></small></div>
         <div class="slide"><button id="dPrev" aria-label="‹">‹</button><input type="range" id="dRange" min="0" max="0" step="1" value="0" aria-label="Ziua"><button id="dNext" aria-label="›">›</button><button id="dPlay" aria-label="▶">▶</button></div>
@@ -77,7 +218,7 @@
       </div>
     </div>
     <div class="box">
-      <div class="stats"><div><b class="num" id="sCov">–</b><span data-i="cov">mare fără nori</span></div><div><b class="num" id="sMed">–</b><span data-i="medL">mediana, mg/m³</span></div><div><b id="sSrc">–</b><span data-i="src">tipul datelor</span></div></div>
+      <div class="stats"><div><b class="num" id="sCov">–</b><span data-i="cov"></span></div><div><b class="num" id="sMed">–</b><span id="sMedL"></span></div><div><b id="sSrc">–</b><span data-i="src"></span></div></div>
       <div class="legend" style="margin-top:16px"><canvas id="leg" width="300" height="14"></canvas><div class="ticks num" id="ticks"></div></div>
       <p class="note" id="unc"></p>
     </div>
@@ -96,26 +237,22 @@
     </div>
     <div>
       <h3 style="font-size:18px;margin-bottom:14px" data-i="valAlg"></h3>
-      <div class="scroll"><table><thead><tr><th data-i="thAlg">Algoritm</th><th data-i="thN">Probe</th><th data-i="thR">Satelit / lab</th><th data-i="thE">Eroare tipică</th></tr></thead><tbody id="algBody"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th data-i="thAlg"></th><th data-i="thN"></th><th data-i="thR"></th><th data-i="thE"></th></tr></thead><tbody id="algBody"></tbody></table></div>
       <p class="note" data-i="algNote"></p>
+      <h3 style="font-size:18px;margin:22px 0 10px" data-i="turT"></h3>
+      <p class="note" style="margin-top:0" data-i="turP"></p>
     </div>
-  </div>
-  <h3 style="font-size:20px;margin:34px 0 6px" data-i="corT"></h3>
-  <p class="lead" style="margin-top:0" data-i="corP"></p>
-  <div class="two">
-    <div><div class="scroll"><table><thead><tr><th data-i="thEst">Estimare</th><th data-i="thMdsa">Eroare tipică (MdSA)</th><th data-i="thBias">Abatere</th></tr></thead><tbody id="corBody"></tbody></table></div></div>
-    <div><ul class="clean" data-h="corL"></ul></div>
   </div>
 </div></section>
 
 <section class="band sec" id="prognoza"><div class="wrap">
-  <span class="badge" data-i="fcBadge">În pregătire</span>
+  <span class="badge" data-i="fcBadge"></span>
   <h2 data-i="fcT"></h2>
   <p class="lead" data-i="fcP"></p>
   <div class="fcgrid">
     <div>
       <h3 style="font-size:18px;margin-bottom:12px" data-i="fcScore"></h3>
-      <div class="scroll"><table><thead><tr><th data-i="thM">Metoda</th><th data-i="d1">1 zi</th><th data-i="d3">3 zile</th><th data-i="d7">7 zile</th></tr></thead><tbody id="fcBody"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th data-i="thM"></th><th data-i="d1"></th><th data-i="d3"></th><th data-i="d7"></th></tr></thead><tbody id="fcBody"></tbody></table></div>
       <p class="note" data-i="fcNote"></p>
     </div>
     <div>
@@ -132,7 +269,7 @@
 </div></section>
 
 <footer class="band foot" id="despre"><div class="wrap">
-  <h2 data-i="abT">Despre DeltaView</h2>
+  <h2 data-i="abT"></h2>
   <div class="cols">
     <div><b data-i="abWho"></b><p data-i="abWhoP"></p></div>
     <div><b data-i="abData"></b><p data-i="abDataP"></p></div>
@@ -140,7 +277,7 @@
   </div>
 </div></footer>
 
-<script src="i18n.js"></script>
+<script src="texts.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
