@@ -1,4 +1,6 @@
 copernicusmarine>=2.0
 xarray
 numpy
+pandas
+scipy
 pillow

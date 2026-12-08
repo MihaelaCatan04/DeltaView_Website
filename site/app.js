@@ -10,9 +10,9 @@ const fdate=s=>{const [y,m,d]=s.split("-");return L=="ro"?`${d}.${m}.${y}`:`${d}
 const CITIES=[["Sulina",29.66,45.16],["Sf. Gheorghe",29.61,44.90],["Constanța",28.65,44.17],["Mangalia",28.58,43.81],["Vama Veche",28.57,43.75]];
 const VAL=[["EMODnet",19,1.07,1.28],["GEM 2022",13,1.02,1.25],["ASTRA 2025",5,0.68,2.0],["GEM 2021",17,2.79,3.23,1]];
 const ALG=[["Copernicus regional",30,0.91,1.62],["POLYMER + raport regional",26,0.97,1.60],["ESA + raport regional",17,1.12,1.37],["ESA OC4Me (global)",21,2.95,3.26],["POLYMER (global)",21,2.61,3.03]];
-const FC=[["„Mâine e ca azi”","“Tomorrow = today”",79.5,69.5,61.0],["Regresie AR-5","AR-5 regression",82.3,73.2,67.6],["U-Net, fără Dunăre","U-Net, without Danube",83.0,75.1,69.3],["U-Net, cu Dunăre","U-Net, with Danube",83.2,75.0,68.6]];
+const FC=[["„Mâine e ca azi”","“Tomorrow = today”",79.5,69.5,61.0],["Regresie AR-5","AR-5 regression",82.3,73.2,67.6],["U-Net, fără Dunăre","U-Net, without Danube",83.0,75.1,69.3],["U-Net, cu Dunăre","U-Net, with Danube",83.2,75.0,68.6],["Formula sezonieră (pe hartă)","Seasonal formula (on the map)",82.7,74.7,69.3]];
 const S={var:"chl",group:"compozit",idx:0,sel:null,play:null,tok:0,age:false,meta:null,urls:{},imgs:{},z:1,ox:0,oy:0};
-const DYN={idx:null,days:[],corDay:null,corRec:null,corSrc:null}; // [DeltaView live]
+const DYN={idx:null,days:[],corDay:null,corRec:null,corSrc:null,prog:null,progInfo:null}; // [DeltaView live]
 const VIR=["#440154","#482878","#3e4989","#31688e","#26828e","#1f9e89","#35b779","#6ece58","#b5de2b","#fde725"];
 const YB=["#fff7bc","#fee391","#fec44f","#fe9929","#ec7014","#cc4c02","#993404","#662506"];
 const AGE=["#1a9850","#66bd63","#a6d96a","#fee08b","#fdae61","#f46d43","#d73027"];
@@ -43,19 +43,20 @@ function groups(){const m=S.meta;if(!m)return[];const a=[];
  (m.furtuni||[]).forEach((f,i)=>a.push({k:"f"+i,lab:`${t("grpStorm")} · ${srange(f.start,f.sfarsit)}`,sm:t("nd")(f.zile.length)}));
  if(m.senin)a.push({k:"senin",lab:`${t("clear")} · ${fdate(m.senin.zi)}`,sm:pct(m.senin[S.var].acoperire)});
  if(m.vara)a.push({k:"vara",lab:`${t("summer")} · ${fdate(m.vara.zi)}`,sm:pct(m.vara[S.var].acoperire)});
- if(DYN.corDay)a.push({k:"cor",lab:`${t("grpCor")} · ${fdate(DYN.corDay)}`,sm:pct(DYN.idx.zile[DYN.corDay].l3)}); // [DeltaView live]
+ if(DYN.corDay)a.push({k:"cor",lab:`${t("grpCor")} · ${fdate(DYN.corDay)}`,sm:"L3 + L4"}); // [DeltaView live]
+ if(DYN.prog)a.push({k:"prog",lab:`${t("grpProg")} · ${fdate(DYN.prog[0].zi)}`,sm:t("progSm")});
  return a}
 const srange=(a,b)=>{const [y1,m1,d1]=a.split("-"),[y2,m2,d2]=b.split("-");return L=="ro"?`${d1}–${d2}.${m2}.${y2}`:`${d1}–${d2}/${m2}/${y2}`};
 const storm=()=>/^f\d/.test(S.group)?S.meta.furtuni[+S.group.slice(1)]:null;
 const camp=()=>/^c\d/.test(S.group)?S.meta.campanii[+S.group.slice(1)]:null;
-function series(){if(S.group=="recent")return S.meta.zile;const c=camp()||storm();return c?c.zile:null}
+function series(){if(S.group=="recent")return S.meta.zile;if(S.group=="prog")return DYN.prog;const c=camp()||storm();return c?c.zile:null}
 const day=()=>{const s=series();return s?s[S.idx]:null};
 function rec(){const m=S.meta;if(S.group=="cor")return DYN.corRec[S.var];if(S.group=="compozit")return m.compozit[S.var];if(S.group=="senin")return m.senin[S.var];if(S.group=="vara")return m.vara[S.var];return day()[S.var]}
 function renderChips(){$("chips").innerHTML=groups().map(s=>`<button class="chip" data-k="${s.k}" aria-pressed="${s.k==S.group}">${s.lab}<small class="num">${s.sm}</small></button>`).join("");$("ageTog").hidden=S.group!="compozit";
  $("corPick").hidden=S.group!="cor";if(DYN.corDay){$("cDate").value=DYN.corDay;const i=DYN.days.indexOf(DYN.corDay);$("cBack").disabled=i<=0;$("cFwd").disabled=i>=DYN.days.length-1}} // [DeltaView live]
 function renderDays(){const s=series();$("days").hidden=!s;if(!s){stopPlay();return}const d=s[S.idx],r=$("dRange");r.max=s.length-1;r.value=S.idx;
- $("dayLab").textContent=fdate(d.zi);$("dayInfo").textContent=t("dayInfo")(fmt(d[S.var].acoperire,0),d.sursa=="NRT"?t("nrt"):t("my"))+(d.vant_mediu!=null?" · "+t("wind")(fmt(d.vant_mediu,1),fmt(d.rafala_max,0)):"");$("dPrev").disabled=S.idx==0;$("dNext").disabled=S.idx==s.length-1;
- $("dTicks").innerHTML=s.map((z,i)=>`<span data-d="${i}" title="${fdate(z.zi)} · ${pct(z[S.var].acoperire)}"><i style="height:${2+(z[S.var].acoperire||0)/100*16}px;opacity:${i==S.idx?1:.4}${z.furtuna?";background:var(--acc)":""}"></i><b style="font-weight:${i==S.idx?700:400}">${z.zi.slice(8)}</b></span>`).join("");
+ $("dayLab").textContent=fdate(d.zi);$("dayInfo").textContent=d.h!=null?t("progLab")(d.h):t("dayInfo")(fmt(d[S.var].acoperire,0),d.sursa=="NRT"?t("nrt"):t("my"))+(d.vant_mediu!=null?" · "+t("wind")(fmt(d.vant_mediu,1),fmt(d.rafala_max,0)):"");$("dPrev").disabled=S.idx==0;$("dNext").disabled=S.idx==s.length-1;
+ $("dTicks").innerHTML=s.map((z,i)=>`<span data-d="${i}" title="${fdate(z.zi)} · ${pct(z[S.var].acoperire)}"><i style="height:${2+(z[S.var].acoperire||0)/100*16}px;opacity:${i==S.idx?1:.4}${z.furtuna?";background:var(--acc)":""}"></i><b style="font-weight:${i==S.idx?700:400}">${z.h!=null?(z.h?"+"+z.h:t("progNow")):z.zi.slice(8)}</b></span>`).join("");
  $("dPlay").textContent=S.play?"❚❚":"▶";$("dPlay").setAttribute("aria-label",t(S.play?"pause":"play"))}
 const lnr=a=>a.length?Math.exp(Math.sqrt(a.reduce((u,x)=>u+Math.log(x)**2,0)/a.length)):null;
 const medn=a=>a.length?Math.exp(a.reduce((u,x)=>u+Math.log(x),0)/a.length):null; // media geometrică, ca în secțiunea Validare
@@ -92,7 +93,8 @@ function renderVer(){renderStorm();const c=camp();$("kProbe").hidden=!c;if(!c){$
 function renderStats(){const r=rec(),m=S.meta;$("sCov").textContent=pct(r.acoperire);const f=m.factori[S.var]||1;$("sMed").textContent=r.mediana==null?"–":fmt(r.mediana*f,2);$("sMedL").textContent=`${t("med")}, ${S.var=="chl"?"mg/m³":"FNU"}`;
  let src="MY";if(S.group=="compozit")src=m.zile.some(z=>z.sursa=="NRT")?"NRT":"MY";else if(S.group=="senin")src=m.senin.sursa||"MY";else if(S.group=="cor")src=DYN.idx.zile[DYN.corDay].s;else if(day())src=day().sursa;$("sSrc").textContent=src=="NRT"?t("nrt"):t("my");
  let u=S.group=="compozit"&&S.age?t("ageNote"):t(S.var=="chl"?"uncChl":"uncTur");
- if(S.group=="cor")u=S.var=="chl"?t("uncCor")(DYN.idx.linii.l3.typical_error_pct,DYN.idx.linii.l4.typical_error_pct):t("turCor"); // [DeltaView live]
+ if(S.group=="prog")u=S.var=="chl"?t("uncProg")(DYN.progInfo.sezon):t("turCor");
+ else if(S.group=="cor")u=S.var=="chl"?t("uncCor")(DYN.idx.linii.l3.typical_error_pct,DYN.idx.linii.l4.typical_error_pct):t("turCor"); // [DeltaView live]
  else if(S.var=="tur"&&r.fisier=="none")u=t("turDyn");
  $("unc").textContent=u;legend()}
 function legend(){const c=$("leg"),x=c.getContext("2d"),w=c.width;if(S.group=="compozit"&&S.age){for(let i=0;i<7;i++){x.fillStyle=AGE[i];x.fillRect(i*w/7,0,w/7+1,14)}$("ticks").innerHTML=[0,3,6].map(n=>`<span>${t("daysAgo")(n)}</span>`).join("");return}
@@ -104,7 +106,8 @@ async function build(){const tok=++S.tok,m=S.meta,r=rec(),nx=m.grila.nx,ny=m.gri
  const c=document.createElement("canvas");c.width=nx;c.height=ny;const x=c.getContext("2d"),id=x.createImageData(nx,ny),d=id.data,lut=LUT[S.var];
  const dark=matchMedia("(prefers-color-scheme: dark)").matches&&document.documentElement.dataset.theme!="light"||document.documentElement.dataset.theme=="dark";const nd=dark?[24,36,42]:[238,242,243],ld=dark?[58,58,54]:[217,212,204];
  for(let i=0;i<nx*ny;i++){let rgb;if(!mk[i])rgb=ld;else if(ag){const a=ag[i];rgb=a?hex(AGE[7-a]):nd}else{const cv=v[i];rgb=cv?[lut[cv*3],lut[cv*3+1],lut[cv*3+2]]:nd}d[i*4]=rgb[0];d[i*4+1]=rgb[1];d[i*4+2]=rgb[2];d[i*4+3]=255}
- x.putImageData(id,0,0);layer=c;layerVals=v;layerAge=ag;$("mapmsg").hidden=true;draw()}
+ x.putImageData(id,0,0);layer=c;layerVals=v;layerAge=ag;$("mapmsg").hidden=true;draw();
+ if(r.mediana==null&&/^d_/.test(r.fisier)){const cs=[];for(let i=0;i<v.length;i+=3)if(v[i]&&mk[i])cs.push(v[i]);if(cs.length){cs.sort((a,b)=>a-b);r.mediana=val(cs[cs.length>>1]);renderStats()}}} // [DeltaView live]
 // EUXRo03 e vechiul nume al balizei OB03 (aceeași poziție) – se arată doar OB03
 const buoys=()=>(S.meta.balize||[]).filter(b=>b.baliza!="EUXRo03");
 function geo(lon,lat){const g=S.meta.grila;return[(lon-g.lon_v)/(g.lon_e-g.lon_v)*g.nx,(g.lat_n-lat)/(g.lat_n-g.lat_s)*g.ny]}
@@ -137,6 +140,7 @@ function renderAll(){renderChips();renderDays();renderVer();renderStats();build(
 function onDay(){const d=day();if(S.sel&&!(camp()&&d.probe.some(p=>p.statie==S.sel)))S.sel=null;renderDays();renderVer();renderStats();build()}
 function stopPlay(){if(S.play){clearInterval(S.play);S.play=null;$("dPlay").textContent="▶"}}
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;stopPlay();S.group=b.dataset.k;S.sel=null;const s=series();S.idx=S.group=="recent"&&s?s.length-1:0;
+ if(S.group=="prog"){S.var="chl";S.idx=0;$("vChl").setAttribute("aria-pressed",true);$("vTur").setAttribute("aria-pressed",false);renderAll();return}
  if(S.group=="cor"){S.var="chl";$("vChl").setAttribute("aria-pressed",true);$("vTur").setAttribute("aria-pressed",false);prepCor().then(renderAll);return} // [DeltaView live]
  const f=storm();if(f){S.var="tur";$("vTur").setAttribute("aria-pressed",true);$("vChl").setAttribute("aria-pressed",false);S.idx=Math.max(0,f.zile.findIndex(z=>z.tur.acoperire>=50))}renderAll()});
 $("dRange").addEventListener("input",e=>{S.idx=+e.target.value;onDay()});
@@ -197,6 +201,9 @@ async function start(){
   const clear=[...DYN.days].reverse().find(z=>idx.zile[z].l3>=85);
   if(clear){const d=dynDay(clear);m.senin={zi:clear,sursa:d.sursa,chl:d.chl,tur:NONE}}
   DYN.corDay=newest;
+  // [DeltaView live] forecast (pipeline/forecast.py): today + 1, 3, 7 days, L4 + our line
+  const fc=await fetch("data/forecast/forecast.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
+  if(fc){DYN.progInfo=fc;DYN.prog=fc.harti.map(x=>{S.urls["f_h"+x.h]=`data/forecast/${x.fisier}?v=${fc.zi_emitere}`;return {zi:x.zi,h:x.h,sursa:"NRT",chl:{fisier:"f_h"+x.h,acoperire:null,mediana:x.mediana},tur:NONE}})}
  }
  $("kCoast").hidden=!(m.balize||[]).some(b=>b.tip=="coasta");
  S.group=m.compozit?(m.compozit.chl.acoperire<50&&m.senin?"senin":"compozit"):"vara";S.idx=0;S.sel=null;

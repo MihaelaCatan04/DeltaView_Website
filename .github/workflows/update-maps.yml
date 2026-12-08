@@ -19,6 +19,10 @@ on:
         description: 'Make the campaign / storm days'
         type: boolean
         default: false
+      fit_forecast:
+        description: 'Fit the forecast model again (notebook 04; needed once, ~15 min)'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['site/**']             # page changes are published without downloading anything
@@ -64,8 +68,12 @@ jobs:
           START: ${{ inputs.start }}
           END: ${{ inputs.end }}
           EVENTS: ${{ inputs.events }}
+          FIT: ${{ inputs.fit_forecast }}
         run: |
           pip install -q -r pipeline/requirements.txt
+          if [ "$FIT" = "true" ] || [ ! -f data/forecast/model.npz ]; then
+            python pipeline/fit_forecast.py --out data
+          fi
           if [ -n "$START" ]; then
             python pipeline/build_days.py --out data --start "$START" ${END:+--end "$END"}
           elif [ "$EVENTS" = "true" ]; then
@@ -73,6 +81,7 @@ jobs:
           else
             python pipeline/build_days.py --out data
           fi
+          python pipeline/forecast.py --out data
 
       - name: Save the maps on the data branch
         if: always() && github.event_name != 'push'
