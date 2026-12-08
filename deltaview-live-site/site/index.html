@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeltaView</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <span class="brand">DeltaView</span>
+  <nav><a href="#proiect" data-i="navProj">Proiectul</a><a href="#harta" data-i="navMap">Harta</a><a href="#validare" data-i="navVal">Validare</a><a href="#prognoza" data-i="navFc">Prognoză</a><a href="#despre" data-i="navAbout">Despre</a></nav>
+  <div class="lang" role="group" aria-label="Limba / Language"><button id="bRo" aria-pressed="true">RO</button><button id="bEn" aria-pressed="false">EN</button></div>
+</div></header>
+<section class="hero band"><div class="wrap">
+  <h1 data-i="heroT">Calitatea apei pe coasta românească, văzută din satelit</h1>
+  <p data-i="heroP"></p>
+  <div class="stamp" id="stamp" aria-live="polite"></div>
+</div></section>
+
+<section class="band proj" id="proiect"><div class="wrap">
+  <h2 data-i="pjT">Ce am făcut și cum am calculat</h2>
+  <div class="pgrid">
+    <div><h3 data-i="pjScop">Scop</h3><p class="lead2" data-i="pjScopP"></p><div class="key" data-h="pjKey"></div></div>
+    <div><h3 data-i="pjOb">Obiective</h3><ol data-h="pjObL"></ol></div>
+  </div>
+  <h3 style="margin-top:30px" data-i="pjMet">Metode, pas cu pas</h3>
+  <div class="msteps" data-h="pjMetL"></div>
+  <div class="pgrid">
+    <div><h3 data-i="pjLim">Limitări</h3><ul class="lims" data-h="pjLimL"></ul></div>
+    <div><h3 data-i="pjImp">Îmbunătățiri posibile</h3><ul data-h="pjImpL"></ul></div>
+  </div>
+</div></section>
+
+<section class="band mapsec" id="harta"><div class="wrap grid">
+  <div>
+    <div class="mapbox" id="mapbox">
+      <canvas id="cv" aria-label="Harta" role="img"></canvas>
+      <div class="msg" id="mapmsg" data-i="loading">Se încarcă hărțile…</div>
+      <div class="zoom"><button id="zin" aria-label="Zoom +">+</button><button id="zout" aria-label="Zoom −">−</button><button id="zres" aria-label="Reset" style="font-size:14px">⟲</button></div>
+      <div class="readout num" id="readout" data-i="hover">Treci cu mouse-ul peste hartă</div>
+    </div>
+    <div class="keys" id="keys"></div>
+    <div class="box ver" style="margin-top:16px" id="ver" hidden>
+      <h3 id="verT"></h3>
+      <div class="sum" id="verSum"></div>
+      <div class="scroll"><table><thead><tr><th data-i="thSt">Stația</th><th data-i="thHr">Ora</th><th data-i="thLab">Laborator</th><th data-i="thSat">Satelit</th><th data-i="thRat">Sat / lab</th></tr></thead><tbody id="verBody"></tbody></table></div>
+      <p class="note" id="verNote"></p>
+      <details class="how"><summary data-i="howT"></summary><p data-i="howP1"></p><p data-i="howP2"></p><p data-i="howP3"></p></details>
+    </div>
+    <div class="box ver" style="margin-top:16px" id="cbBox" hidden>
+      <h3 data-i="cbT">Clorofila la balizele de coastă, 2024</h3>
+      <div class="seg" role="group" id="cbTabs" style="max-width:360px;margin:6px 0 10px"></div>
+      <div style="position:relative"><canvas id="cbCv" style="width:100%;height:230px;display:block" aria-label="Grafic clorofilă" role="img"></canvas></div>
+      <div class="keys" style="margin-top:6px"><span><i style="background:#3b6e8f;height:3px;vertical-align:3px"></i><span data-i="cbLegB"></span></span><span><i style="background:var(--acc);border-radius:50%"></i><span data-i="cbLegS"></span></span><span class="num" id="cbRead" style="margin-left:auto"></span></div>
+      <div class="sum" id="cbMet" style="margin-top:10px"></div>
+      <p class="note" id="cbSum"></p>
+      <p class="note" data-i="cbNote"></p>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="box">
+      <div class="seg" role="group"><button id="mRaw" aria-pressed="false" data-i="mRaw">Copernicus L3</button><button id="mCor" aria-pressed="true" data-i="mCor">Corecția noastră</button></div>
+      <h3 style="margin-top:16px" data-i="when">Ziua</h3>
+      <div class="datepick"><button id="dBack" aria-label="Ziua anterioară">‹</button><input type="date" id="date" aria-label="Ziua"><button id="dFwd" aria-label="Ziua următoare">›</button></div>
+      <p class="note" id="dateNote" style="margin-top:6px"></p>
+      <h3 style="margin-top:16px" data-i="which">Ce hartă</h3>
+      <div class="chips" id="chips"></div>
+      <label class="tog" id="srcTog" hidden><input type="checkbox" id="src"> <span id="srcTogT"></span></label>
+      <div class="days" id="days" hidden>
+        <div class="dayhead"><b class="num" id="dayLab">–</b><small id="dayInfo"></small></div>
+        <div class="slide"><button id="dPrev" aria-label="‹">‹</button><input type="range" id="dRange" min="0" max="0" step="1" value="0" aria-label="Ziua"><button id="dNext" aria-label="›">›</button><button id="dPlay" aria-label="▶">▶</button></div>
+        <div class="dticks" id="dTicks"></div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="stats"><div><b class="num" id="sCov">–</b><span data-i="cov">mare fără nori</span></div><div><b class="num" id="sMed">–</b><span data-i="medL">mediana, mg/m³</span></div><div><b id="sSrc">–</b><span data-i="src">tipul datelor</span></div></div>
+      <div class="legend" style="margin-top:16px"><canvas id="leg" width="300" height="14"></canvas><div class="ticks num" id="ticks"></div></div>
+      <p class="note" id="unc"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band sec alt" id="validare"><div class="wrap">
+  <h2 data-i="valT"></h2>
+  <p class="lead" data-i="valP"></p>
+  <div class="two">
+    <div>
+      <h3 style="font-size:18px;margin-bottom:14px" data-i="valBy"></h3>
+      <div class="rows" id="valRows"></div>
+      <div class="axis" style="margin-top:6px"><i></i><div id="valAxis"></div><i style="width:3.2em"></i></div>
+      <div class="callout" data-i="val2021"></div>
+    </div>
+    <div>
+      <h3 style="font-size:18px;margin-bottom:14px" data-i="valAlg"></h3>
+      <div class="scroll"><table><thead><tr><th data-i="thAlg">Algoritm</th><th data-i="thN">Probe</th><th data-i="thR">Satelit / lab</th><th data-i="thE">Eroare tipică</th></tr></thead><tbody id="algBody"></tbody></table></div>
+      <p class="note" data-i="algNote"></p>
+    </div>
+  </div>
+  <h3 style="font-size:20px;margin:34px 0 6px" data-i="corT"></h3>
+  <p class="lead" style="margin-top:0" data-i="corP"></p>
+  <div class="two">
+    <div><div class="scroll"><table><thead><tr><th data-i="thEst">Estimare</th><th data-i="thMdsa">Eroare tipică (MdSA)</th><th data-i="thBias">Abatere</th></tr></thead><tbody id="corBody"></tbody></table></div></div>
+    <div><ul class="clean" data-h="corL"></ul></div>
+  </div>
+</div></section>
+
+<section class="band sec" id="prognoza"><div class="wrap">
+  <span class="badge" data-i="fcBadge">În pregătire</span>
+  <h2 data-i="fcT"></h2>
+  <p class="lead" data-i="fcP"></p>
+  <div class="fcgrid">
+    <div>
+      <h3 style="font-size:18px;margin-bottom:12px" data-i="fcScore"></h3>
+      <div class="scroll"><table><thead><tr><th data-i="thM">Metoda</th><th data-i="d1">1 zi</th><th data-i="d3">3 zile</th><th data-i="d7">7 zile</th></tr></thead><tbody id="fcBody"></tbody></table></div>
+      <p class="note" data-i="fcNote"></p>
+    </div>
+    <div>
+      <h3 style="font-size:18px;margin-bottom:8px" data-i="fcHow"></h3>
+      <div class="steps">
+        <div class="step"><b data-i="s1"></b><span data-i="s1p"></span></div>
+        <div class="step"><b data-i="s2"></b><span data-i="s2p"></span></div>
+        <div class="step"><b data-i="s3"></b><span data-i="s3p"></span></div>
+        <div class="step"><b data-i="s4"></b><span data-i="s4p"></span></div>
+      </div>
+      <ul class="clean"><li data-i="fc1"></li><li data-i="fc2"></li><li data-i="fc3"></li></ul>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band foot" id="despre"><div class="wrap">
+  <h2 data-i="abT">Despre DeltaView</h2>
+  <div class="cols">
+    <div><b data-i="abWho"></b><p data-i="abWhoP"></p></div>
+    <div><b data-i="abData"></b><p data-i="abDataP"></p></div>
+    <div><b data-i="abLim"></b><p data-i="abLimP"></p></div>
+  </div>
+</div></footer>
+
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "grid": {
+    "nx": 826,
+    "ny": 667,
+    "lat_s": 43.601890563964844,
+    "lat_n": 45.39945983886719,
+    "lon_w": 28.400907516479492,
+    "lon_e": 31.497154235839844
+  },
+  "scale_mg_m3": [0.05, 50],
+  "datasets": {
+    "l3": {
+      "nrt": "cmems_obs-oc_blk_bgc-plankton_nrt_l3-olci-300m_P1D",
+      "my": "cmems_obs-oc_blk_bgc-plankton_my_l3-olci-300m_P1D"
+    },
+    "l4": {
+      "nrt": "cmems_obs-oc_blk_bgc-plankton_nrt_l4-gapfree-multi-1km_P1D",
+      "my": "cmems_obs-oc_blk_bgc-plankton_my_l4-gapfree-multi-1km_P1D"
+    }
+  },
+  "local_line": {
+    "note": "log10(chl) = a + b * log10(input). Fitted on all 57 lab stations, notebook 03 section 4.4. Typical error = MdSA %, honest test (20 x 5 groups by station).",
+    "l3": {"a": 0.044, "b": 0.921, "typical_error_pct": 41},
+    "l4": {"a": 0.08, "b": 1.095, "typical_error_pct": 51}
+  },
+  "as_delivered_typical_error_pct": {"l3": 48, "l4": 55},
+  "event_days": {
+    "note": "Always kept in the archive: lab campaigns, the 2020 storm, the summer example. Each range starts 6 days early so the 7-day views work.",
+    "ranges": [
+      ["2020-01-26", "2020-02-12"],
+      ["2021-08-07", "2021-08-19"],
+      ["2022-07-23", "2022-08-03"]
+    ]
+  },
+  "archive_start": "2025-01-01"
+}
