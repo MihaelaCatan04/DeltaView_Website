@@ -117,6 +117,11 @@ function geo(lon,lat){const g=S.meta.grila;return[(lon-g.lon_v)/(g.lon_e-g.lon_v
 function draw(){const cv=$("cv"),W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;if(!W)return;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);if(!layer||!S.meta)return;
  const g=S.meta.grila,k=W/g.nx*S.z;x.imageSmoothingEnabled=false;x.save();x.translate(S.ox,S.oy);x.scale(k,k);x.drawImage(layer,0,0);x.restore();
  const P=(lon,lat)=>{const [px,py]=geo(lon,lat);return[S.ox+px*k,S.oy+py*k]};x.font="600 13px Inter,sans-serif";x.lineJoin="round";
+ // [DeltaView live] chart grid: every 0.5 degree, labels on the edges (like a nautical chart)
+ x.save();x.strokeStyle="rgba(255,255,255,.14)";x.lineWidth=1;x.setLineDash([2,4]);x.font="11px Inter,sans-serif";x.fillStyle="rgba(230,240,243,.75)";
+ for(let lo=28.5;lo<=31.5;lo+=0.5){const [a]=P(lo,0);if(a<0||a>W)continue;x.beginPath();x.moveTo(a,0);x.lineTo(a,H);x.stroke();x.textAlign="center";x.fillText(fmt(lo,1)+"°E",a,H-22)}
+ for(let la=43.5;la<=45.5;la+=0.5){const [,b]=P(0,la);if(b<0||b>H)continue;x.beginPath();x.moveTo(0,b);x.lineTo(W,b);x.stroke();x.textAlign="right";x.fillText(fmt(la,1)+"°N",W-58,b-4)}
+ x.restore();
  for(const [n,lo,la] of CITIES){const [a,b]=P(lo,la);x.fillStyle="#0f1d24";x.beginPath();x.arc(a,b,3,0,7);x.fill();x.strokeStyle="rgba(255,255,255,.9)";x.lineWidth=4;x.textAlign="right";x.strokeText(n,a-7,b+4);x.fillText(n,a-7,b+4)}
  for(const bz of buoys()){const [a,b]=P(bz.lon,bz.lat),co=bz.tip=="coasta";x.fillStyle=co?"#7b3fa0":(css("--acc")||"#e4572e");x.strokeStyle="#fff";x.lineWidth=1.5;x.beginPath();if(co){x.moveTo(a,b-7);x.lineTo(a+7,b);x.lineTo(a,b+7);x.lineTo(a-7,b);x.closePath()}else x.arc(a,b,6,0,7);x.fill();x.stroke();const n=bz.baliza.replace("EUXRo","");x.fillStyle="#0f1d24";x.lineWidth=4;x.strokeStyle="rgba(255,255,255,.9)";x.textAlign="left";x.strokeText(n,a+9,b-6);x.fillText(n,a+9,b-6)}
  const dd=camp()&&day();if(dd){const [lo,hi]=S.meta.scala.chl,l0=Math.log10(lo),l1=Math.log10(hi);for(const p of dd.probe){const [a,b]=P(p.lon,p.lat),sel=S.sel==p.statie;let fill="#fff";if(S.var=="chl"){const c=Math.max(1,Math.min(254,Math.round(1+253*(Math.log10(Math.max(p.lab,lo))-l0)/(l1-l0))));fill=`rgb(${LUT.chl[c*3]},${LUT.chl[c*3+1]},${LUT.chl[c*3+2]})`}
