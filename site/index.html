@@ -143,6 +143,9 @@ ul.clean li{margin:6px 0}
 @media(max-width:760px){.foot .cols{grid-template-columns:minmax(0,1fr)}}
 .foot b{color:#fff;display:block;margin-bottom:6px}
 .foot p{margin:0 0 8px}
+.foot .links{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:22px;padding-top:16px;border-top:1px solid #2c5268}
+.foot .links a{color:#fff;font-weight:600;text-decoration:none;border-bottom:1px solid #6f9bb0}
+.foot .links a:hover{border-color:#fff}
 </style>
 </head>
 <body>
@@ -281,6 +284,12 @@ ul.clean li{margin:6px 0}
     <div><b data-i="abWho"></b><p data-i="abWhoP"></p></div>
     <div><b data-i="abData"></b><p data-i="abDataP"></p></div>
     <div><b data-i="abLim"></b><p data-i="abLimP"></p></div>
+  </div>
+  <!-- [DeltaView live] links: code, notebooks, paper (the paper link appears once PAPER_URL is set in app.js) -->
+  <div class="links">
+    <a href="https://github.com/MihaelaCatan04/Satellite-Data-Masterclass" target="_blank" rel="noopener"><span data-i="lnkNb"></span> ↗</a>
+    <a href="https://github.com/MihaelaCatan04/DeltaView_Website" target="_blank" rel="noopener"><span data-i="lnkSite"></span> ↗</a>
+    <a id="lnkPaper" href="#" target="_blank" rel="noopener" hidden><span data-i="lnkPaper"></span> ↗</a>
   </div>
 </div></footer>
 

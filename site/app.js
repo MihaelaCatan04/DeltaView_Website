@@ -162,6 +162,8 @@ $("age").onchange=e=>{S.age=e.target.checked;renderStats();build()};
 $("bRo").onclick=()=>{L="ro";try{localStorage.setItem("dv_lang",L)}catch(e){}applyLang()};$("bEn").onclick=()=>{L="en";try{localStorage.setItem("dv_lang",L)}catch(e){}applyLang()};
 
 // ---------- [DeltaView live] daily maps + our correction ----------
+const PAPER_URL="";      // put the paper's link here; the footer link appears when it is set
+if(PAPER_URL){$("lnkPaper").href=PAPER_URL;$("lnkPaper").hidden=false}
 // data/index.json = the days the daily job saved; data/days/<day>.png: red = Copernicus L3 chl-a as delivered,
 // green = Copernicus L4, codes 1..254 on the same log scale (0.05–50 mg/m³) as the maps above.
 const addDays=(s,n)=>{const d=new Date(s+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
