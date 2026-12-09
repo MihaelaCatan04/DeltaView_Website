@@ -8,8 +8,8 @@ const fmt=(x,d)=>x==null?"–":(L=="ro"?x.toFixed(d).replace(".",","):x.toFixed(
 const pct=x=>x==null?"–":fmt(x,0)+"%"; // [DeltaView live]
 const fdate=s=>{const [y,m,d]=s.split("-");return L=="ro"?`${d}.${m}.${y}`:`${d}/${m}/${y}`};
 const CITIES=[["Sulina",29.66,45.16],["Sf. Gheorghe",29.61,44.90],["Constanța",28.65,44.17],["Mangalia",28.58,43.81],["Vama Veche",28.57,43.75]];
-const VAL=[["EMODnet",19,1.07,1.28],["GEM 2022",13,1.02,1.25],["ASTRA 2025",5,0.68,2.0],["GEM 2021",17,2.79,3.23,1]];
-const ALG=[["Copernicus regional",30,0.91,1.62],["POLYMER + raport regional",26,0.97,1.60],["ESA + raport regional",17,1.12,1.37],["ESA OC4Me (global)",21,2.95,3.26],["POLYMER (global)",21,2.61,3.03]];
+// notebook 03, section 2: Copernicus L3 / lab per campaign (median), typical spread = 10^(std of log10); 1 = off (not used)
+const VAL=[["GEM 2022",21,1.11,1.45],["GEM 2021, chla",29,0.71,1.66],["ASTRA 2025",7,0.51,1.70],["GEM 2021, Chla",29,2.60,1.91,1]];
 // notebook 04, 3.4e: 2024-2025, same days and pixels, within x1.5 of the L4 map (%)
 const FC=[["Formula sezonieră (pe hartă)","Seasonal formula (on the map)",82.7,74.9,69.6],["U-Net, 5 zile în urmă","U-Net, 5 past days",83.0,75.2,69.4],["U-Net, 14 zile în urmă","U-Net, 14 past days",83.0,75.4,68.9],["„Mâine e ca azi”","“Tomorrow = today”",79.6,69.7,61.2]];
 // notebook 03, 3.2: MdSA (%), bias, MdSA per campaign 2021 / 2022 / ASTRA; ours = 1
@@ -36,7 +36,6 @@ function renderStatic(){
  const maxR=4,pos=x=>50+50*Math.log(x)/Math.log(maxR);
  $("valRows").innerHTML=VAL.map(r=>{const lo=pos(r[2]/r[3]),hi=pos(Math.min(r[2]*r[3],maxR));return `<div class="row${r[4]?" off":""}"><span><span class="tipt" tabindex="0" data-tip="srcTip.${VAL.indexOf(r)}">${r[0]}</span> <small style="color:var(--mut)">${r[1]} ${t("probes")}</small></span><div class="track"><div class="one" style="left:50%"></div><div class="bar" style="left:${Math.max(0,lo)}%;width:${Math.max(0,hi-Math.max(0,lo))}%"></div><div class="dot" style="left:${pos(r[2])}%"></div></div><span class="num">×${fmt(r[2],2)}</span></div>`}).join("");
  $("valAxis").innerHTML=[0.25,0.5,1,2,4].map(v=>`<span style="left:${pos(v)}%">×${fmt(v,v<1?2:0)}</span>`).join("");
- $("algBody").innerHTML=ALG.map((r,i)=>`<tr><td><span class="tipt" tabindex="0" data-tip="algTip.${i}">${L=="en"?r[0].replace("raport regional","regional ratio"):r[0]}</span></td><td class="num">${r[1]}</td><td class="num">×${fmt(r[2],2)}</td><td class="num">×${fmt(r[3],2)}</td></tr>`).join("");
  $("corBody").innerHTML=COR.map(r=>`<tr style="${r[7]?"font-weight:600":""}"><td>${L=="ro"?r[0]:r[1]}</td><td class="num">${r[2]}%</td><td class="num">×${fmt(r[3],2)}</td><td class="num">${r[4]}%</td><td class="num">${r[5]}%</td><td class="num">${r[6]}%</td></tr>`).join(""); // [DeltaView live]
  $("fcBody").innerHTML=FC.map(r=>`<tr><td>${L=="ro"?r[0]:r[1]}</td>${r.slice(2).map(v=>`<td class="num">${fmt(v,1)}%</td>`).join("")}</tr>`).join("");
 }
