@@ -10,7 +10,10 @@ const fdate=s=>{const [y,m,d]=s.split("-");return L=="ro"?`${d}.${m}.${y}`:`${d}
 const CITIES=[["Sulina",29.66,45.16],["Sf. Gheorghe",29.61,44.90],["Constanța",28.65,44.17],["Mangalia",28.58,43.81],["Vama Veche",28.57,43.75]];
 const VAL=[["EMODnet",19,1.07,1.28],["GEM 2022",13,1.02,1.25],["ASTRA 2025",5,0.68,2.0],["GEM 2021",17,2.79,3.23,1]];
 const ALG=[["Copernicus regional",30,0.91,1.62],["POLYMER + raport regional",26,0.97,1.60],["ESA + raport regional",17,1.12,1.37],["ESA OC4Me (global)",21,2.95,3.26],["POLYMER (global)",21,2.61,3.03]];
-const FC=[["„Mâine e ca azi”","“Tomorrow = today”",79.5,69.5,61.0],["Regresie AR-5","AR-5 regression",82.3,73.2,67.6],["U-Net, fără Dunăre","U-Net, without Danube",83.0,75.1,69.3],["U-Net, cu Dunăre","U-Net, with Danube",83.2,75.0,68.6],["Formula sezonieră (pe hartă)","Seasonal formula (on the map)",82.7,74.7,69.3]];
+// notebook 04, 3.4e: 2024-2025, same days and pixels, within x1.5 of the L4 map (%)
+const FC=[["Formula sezonieră (pe hartă)","Seasonal formula (on the map)",82.7,74.9,69.6],["U-Net, 5 zile în urmă","U-Net, 5 past days",83.0,75.2,69.4],["U-Net, 14 zile în urmă","U-Net, 14 past days",83.0,75.4,68.9],["„Mâine e ca azi”","“Tomorrow = today”",79.6,69.7,61.2]];
+// notebook 03, 3.2: MdSA (%), bias, MdSA per campaign 2021 / 2022 / ASTRA; ours = 1
+const COR=[["NOI: L3 + dreapta noastră","OURS: L3 + our line",41,1.01,36,41,69,1],["NOI: testul complet, cu alegerea corecției","OURS: full test, incl. the choice",42,1.02,40,39,77,1],["Copernicus L3 300 m","Copernicus L3 300 m",48,0.85,59,21,97],["Copernicus L4 1 km","Copernicus L4 1 km",55,0.89,53,55,84],["Sentinel-3 NN (global)","Sentinel-3 NN (global)",84,1.62,45,170,119],["Sentinel-3 OC4Me (global)","Sentinel-3 OC4Me (global)",117,2.17,82,222,77]];
 const S={var:"chl",group:"compozit",idx:0,sel:null,play:null,tok:0,age:false,meta:null,urls:{},imgs:{},z:1,ox:0,oy:0};
 const DYN={idx:null,days:[],corDay:null,corRec:null,corSrc:null,prog:null,progInfo:null}; // [DeltaView live]
 const VIR=["#440154","#482878","#3e4989","#31688e","#26828e","#1f9e89","#35b779","#6ece58","#b5de2b","#fde725"];
@@ -34,6 +37,7 @@ function renderStatic(){
  $("valRows").innerHTML=VAL.map(r=>{const lo=pos(r[2]/r[3]),hi=pos(Math.min(r[2]*r[3],maxR));return `<div class="row${r[4]?" off":""}"><span><span class="tipt" tabindex="0" data-tip="srcTip.${VAL.indexOf(r)}">${r[0]}</span> <small style="color:var(--mut)">${r[1]} ${t("probes")}</small></span><div class="track"><div class="one" style="left:50%"></div><div class="bar" style="left:${Math.max(0,lo)}%;width:${Math.max(0,hi-Math.max(0,lo))}%"></div><div class="dot" style="left:${pos(r[2])}%"></div></div><span class="num">×${fmt(r[2],2)}</span></div>`}).join("");
  $("valAxis").innerHTML=[0.25,0.5,1,2,4].map(v=>`<span style="left:${pos(v)}%">×${fmt(v,v<1?2:0)}</span>`).join("");
  $("algBody").innerHTML=ALG.map((r,i)=>`<tr><td><span class="tipt" tabindex="0" data-tip="algTip.${i}">${L=="en"?r[0].replace("raport regional","regional ratio"):r[0]}</span></td><td class="num">${r[1]}</td><td class="num">×${fmt(r[2],2)}</td><td class="num">×${fmt(r[3],2)}</td></tr>`).join("");
+ $("corBody").innerHTML=COR.map(r=>`<tr style="${r[7]?"font-weight:600":""}"><td>${L=="ro"?r[0]:r[1]}</td><td class="num">${r[2]}%</td><td class="num">×${fmt(r[3],2)}</td><td class="num">${r[4]}%</td><td class="num">${r[5]}%</td><td class="num">${r[6]}%</td></tr>`).join(""); // [DeltaView live]
  $("fcBody").innerHTML=FC.map(r=>`<tr><td>${L=="ro"?r[0]:r[1]}</td>${r.slice(2).map(v=>`<td class="num">${fmt(v,1)}%</td>`).join("")}</tr>`).join("");
 }
 function groups(){const m=S.meta;if(!m)return[];const a=[];
@@ -100,7 +104,7 @@ function renderStats(){const r=rec(),m=S.meta;$("sCov").textContent=pct(r.acoper
 function legend(){const c=$("leg"),x=c.getContext("2d"),w=c.width;if(S.group=="compozit"&&S.age){for(let i=0;i<7;i++){x.fillStyle=AGE[i];x.fillRect(i*w/7,0,w/7+1,14)}$("ticks").innerHTML=[0,3,6].map(n=>`<span>${t("daysAgo")(n)}</span>`).join("");return}
  const cs=S.var=="chl"?VIR:YB;for(let i=0;i<w;i++){const r=ramp(cs,i/(w-1));x.fillStyle=`rgb(${r})`;x.fillRect(i,0,1,14)}
  const tk=S.var=="chl"?[0.05,0.2,1,5,50]:[0.1,0.5,2,10,100];$("ticks").innerHTML=tk.map(v=>`<span>${fmt(v,v<1?(v<0.1?2:1):0)}</span>`).join("")}
-function loadImg(name){if(S.imgs[name])return Promise.resolve(S.imgs[name]);return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const x=c.getContext("2d");x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height).data;const g=new Uint8Array(c.width*c.height);for(let i=0;i<g.length;i++)g[i]=d[i*4];S.imgs[name]=g;ok(g)};im.onerror=no;im.src=S.urls[name]})}
+function loadImg(name){if(S.imgs[name])return Promise.resolve(S.imgs[name]);return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const x=c.getContext("2d");x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height).data;const g=new Uint8Array(c.width*c.height);const ch=(S.chan&&S.chan[name])||0;for(let i=0;i<g.length;i++)g[i]=d[i*4+ch];S.imgs[name]=g;ok(g)};im.onerror=no;im.src=S.urls[name]})}
 let layer=null,layerVals=null,layerAge=null;
 async function build(){const tok=++S.tok,m=S.meta,r=rec(),nx=m.grila.nx,ny=m.grila.ny;const [mk,v]=await Promise.all([loadImg(m.masca.fisier),loadImg(r.fisier)]);let ag=null;if(S.group=="compozit"&&S.age)ag=await loadImg(m.compozit.varsta.fisier);if(tok!=S.tok)return;
  const c=document.createElement("canvas");c.width=nx;c.height=ny;const x=c.getContext("2d"),id=x.createImageData(nx,ny),d=id.data,lut=LUT[S.var];
@@ -163,8 +167,9 @@ $("bRo").onclick=()=>{L="ro";try{localStorage.setItem("dv_lang",L)}catch(e){}app
 const addDays=(s,n)=>{const d=new Date(s+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const NONE={fisier:"none",acoperire:null,mediana:null};       // turbidity is not made by the daily job yet
 function stampText(){const m=S.meta;if(!m)return;$("stamp").textContent=m.zile.length?T[L].stamp(m.generat,fdate(m.zile[m.zile.length-1].zi)):""}
-function dynDay(z){const info=DYN.idx.zile[z];if(info)S.urls["d_"+z]=`data/days/${z}.png`;
- return {zi:z,sursa:info?info.s:"NRT",chl:{fisier:info?"d_"+z:"none",acoperire:info?info.l3:0,mediana:info?info.med3:null},tur:NONE}}
+function dynDay(z){const info=DYN.idx.zile[z];if(info){S.urls["d_"+z]=`data/days/${z}.png`;S.urls["dt_"+z]=`data/days/${z}.png`;S.chan["dt_"+z]=2}
+ const hasT=info&&info.t!=null;   // turbidity: blue channel, Cătălin-Gabriel's formula (pipeline/config.json -> turbidity)
+ return {zi:z,sursa:info?info.s:"NRT",chl:{fisier:info?"d_"+z:"none",acoperire:info?info.l3:0,mediana:info?info.med3:null},tur:hasT?{fisier:"dt_"+z,acoperire:info.t,mediana:info.tmed}:NONE}}
 function loadRGBA(url){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const x=c.getContext("2d");x.drawImage(im,0,0);ok(x.getImageData(0,0,c.width,c.height).data)};im.onerror=no;im.src=url})}
 // our correction for one day (notebook 03): L3 + our line where clear, L4 + our line elsewhere
 async function prepCor(){const z=DYN.corDay;if(DYN.corRec&&DYN.corRec.zi==z)return;
@@ -184,7 +189,7 @@ $("cBack").onclick=()=>{const i=DYN.days.indexOf(DYN.corDay);if(i>0)setCorDay(DY
 $("cFwd").onclick=()=>{const i=DYN.days.indexOf(DYN.corDay);if(i<DYN.days.length-1)setCorDay(DYN.days[i+1])};
 async function start(){
  const [pk,idx]=await Promise.all([fetch("static/legacy/manifest.json").then(r=>r.json()),fetch("data/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]);
- const m=pk.meta;S.meta=m;S.urls=pk.urls;S.imgs={none:new Uint8Array(m.grila.nx*m.grila.ny)};m.zile=[];m.generat="";
+ const m=pk.meta;S.meta=m;S.urls=pk.urls;S.chan={};S.imgs={none:new Uint8Array(m.grila.nx*m.grila.ny)};m.zile=[];m.generat="";
  if(idx&&Object.keys(idx.zile).length){
   DYN.idx=idx;DYN.days=Object.keys(idx.zile).sort();const newest=DYN.days[DYN.days.length-1];m.generat=idx.generat;
   // "Zi cu zi, ultimele 7": the 7 calendar days ending on the newest day Copernicus has
@@ -197,9 +202,14 @@ async function start(){
   S.imgs.comp=comp;S.imgs.age=age;const [lo,hi]=m.scala.chl;
   const medC=cs.length?10**(Math.log10(lo)+(cs[cs.length>>1]-1)/253*(Math.log10(hi)-Math.log10(lo))):null;
   m.compozit={zi_ref:newest,n_zile:7,chl:{fisier:"comp",acoperire:Math.round(got/sea*1000)/10,mediana:medC},varsta:{fisier:"age"},tur:NONE};
+  // turbidity composite, same rule: every pixel takes its newest cloud-free value
+  const tarr=await Promise.all(m.zile.map(z=>z.tur.fisier=="none"?null:loadImg(z.tur.fisier).catch(()=>null)));
+  if(tarr.some(Boolean)){const compT=new Uint8Array(n);for(let k=6;k>=0;k--){const a=tarr[k];if(!a)continue;for(let i=0;i<n;i++)if(!compT[i]&&a[i])compT[i]=a[i]}
+   let gotT=0;const ts=[];for(let i=0;i<n;i++)if(mk[i]&&compT[i]){gotT++;if(i%3==0)ts.push(compT[i])}ts.sort((a,b)=>a-b);S.imgs.compT=compT;const [tl,th]=m.scala.tur;
+   m.compozit.tur={fisier:"compT",acoperire:Math.round(gotT/sea*1000)/10,mediana:ts.length?10**(Math.log10(tl)+(ts[ts.length>>1]-1)/253*(Math.log10(th)-Math.log10(tl))):null}}
   // "Ultima zi senină": the newest day with at least 85% cloud-free sea
   const clear=[...DYN.days].reverse().find(z=>idx.zile[z].l3>=85);
-  if(clear){const d=dynDay(clear);m.senin={zi:clear,sursa:d.sursa,chl:d.chl,tur:NONE}}
+  if(clear){const d=dynDay(clear);m.senin={zi:clear,sursa:d.sursa,chl:d.chl,tur:d.tur}}
   DYN.corDay=newest;
   // [DeltaView live] forecast (pipeline/forecast.py): today + 1, 3, 7 days, L4 + our line
   const fc=await fetch("data/forecast/forecast.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);

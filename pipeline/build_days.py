@@ -3,6 +3,7 @@
 For every day it saves ONE small PNG on the page grid (826 x 667 pixels, 300 m):
     red channel   = Copernicus L3 chl-a as delivered (0 = cloud / no data)
     green channel = Copernicus L4 chl-a as delivered (0 = no data)
+    blue channel  = turbidity, FNU, from L3 reflectance with Cătălin-Gabriel's formula (0 = no data; log scale 0.1..100)
 Values are stored on a log scale: code 1..254 between 0.05 and 50 mg/m3 (~2.8% steps).
 Our local line is NOT baked in: the page applies it, so refitting the line never needs a re-download.
 
@@ -47,12 +48,35 @@ def encode(chl):
     return codes
 
 
-def open_product(dataset_id):
+TURB = CONFIG['turbidity']
+
+
+def turbidity(rrs665, rrs709):
+    """Nechad formula, 665 nm; above the switch value, 709 nm (config.json -> turbidity)."""
+    def nechad(rrs, band):
+        rho = np.pi * rrs
+        return band['A'] * rho / (1 - rho / band['C'])
+    t = nechad(rrs665, TURB['band_665'])
+    high = t > TURB['switch_fnu']
+    t709 = nechad(rrs709, TURB['band_709'])
+    t = np.where(high & np.isfinite(t709), t709, t)
+    return np.where(t > 0, t, np.nan)
+
+
+def encode_scale(values, low, high):
+    codes = np.zeros(values.shape, dtype=np.uint8)
+    good = np.isfinite(values) & (values > 0)
+    scaled = 1 + 253 * (np.log10(values[good]) - np.log10(low)) / (np.log10(high) - np.log10(low))
+    codes[good] = np.clip(np.round(scaled), 1, 254).astype(np.uint8)
+    return codes
+
+
+def open_product(dataset_id, variables=('CHL',)):
     """Lazy view of one Copernicus dataset over our box (nothing is downloaded yet). None if it fails."""
     import copernicusmarine
     try:
         product = copernicusmarine.open_dataset(
-            dataset_id=dataset_id, variables=['CHL'],
+            dataset_id=dataset_id, variables=list(variables),
             minimum_longitude=GRID['lon_w'] - 0.05, maximum_longitude=GRID['lon_e'] + 0.05,
             minimum_latitude=GRID['lat_s'] - 0.05, maximum_latitude=GRID['lat_n'] + 0.05,
             service='arco-geo-series',          # stored map by map -> fast to read one day at a time
@@ -62,14 +86,15 @@ def open_product(dataset_id):
         return None
     days = {str(day)[:10] for day in product['time'].values}
     print('  ', dataset_id, '|', min(days), '->', max(days), '|', len(days), 'days')
-    return {'id': dataset_id, 'chl': product['CHL'], 'days': days}
+    return {'id': dataset_id, 'ds': product, 'chl': product[variables[0]], 'days': days}
 
 
-def day_on_grid(product, day):
-    """One day of one product, as mg/m3 on the page grid (nearest pixel; L4 1 km -> 300 m)."""
+def day_on_grid(product, day, variable=None):
+    """One day of one product, on the page grid (nearest pixel; L4 1 km -> 300 m)."""
     for attempt in range(3):
         try:
-            one_day = product['chl'].sel(time=np.datetime64(day), method='nearest')
+            field = product['ds'][variable] if variable else product['chl']
+            one_day = field.sel(time=np.datetime64(day), method='nearest')
             on_grid = one_day.sel(latitude=GRID_LATS, longitude=GRID_LONS, method='nearest')
             return on_grid.values.astype('float32')
         except Exception as error:
@@ -102,6 +127,9 @@ def main():
     for level in ['l3', 'l4']:
         for version in ['nrt', 'my']:
             products[level, version] = open_product(CONFIG['datasets'][level][version])
+    for version in ['nrt', 'my']:
+        products['rrs', version] = open_product(CONFIG['datasets']['rrs'][version],
+                                                (TURB['band_665']['var'], TURB['band_709']['var']))
     if products['l4', 'nrt'] is None and products['l4', 'my'] is None:
         sys.exit('No L4 product could be opened - check CMEMS_USER / CMEMS_PASSWORD.')
 
@@ -128,7 +156,7 @@ def main():
     for day in sorted(set(wanted)):
         old = index['zile'].get(day)
         my_now = day in available('l3', 'my') or day in available('l4', 'my')
-        if old and not args.force and (old['s'] == 'MY' or not my_now):
+        if old and 't' in old and not args.force and (old['s'] == 'MY' or not my_now):
             continue
         layers = {}
         versions = {}
@@ -145,7 +173,13 @@ def main():
 
         l3_codes = np.where(SEA, encode(layers['l3']), 0)
         l4_codes = np.where(SEA, encode(layers['l4']), 0)
-        rgb = np.dstack([l3_codes, l4_codes, np.zeros_like(l3_codes)])
+        rrs_version = 'my' if day in available('rrs', 'my') else ('nrt' if day in available('rrs', 'nrt') else None)
+        tur = np.full((GRID['ny'], GRID['nx']), np.nan, dtype='float32')
+        if rrs_version:
+            rrs = products['rrs', rrs_version]
+            tur = turbidity(day_on_grid(rrs, day, TURB['band_665']['var']), day_on_grid(rrs, day, TURB['band_709']['var']))
+        tur_codes = np.where(SEA, encode_scale(tur, *TURB['scale_fnu']), 0)
+        rgb = np.dstack([l3_codes, l4_codes, tur_codes])
         Image.fromarray(rgb, 'RGB').save(out / 'days' / (day + '.png'), optimize=True)
 
         sea_pixels = SEA.sum()
@@ -155,6 +189,8 @@ def main():
             's': 'NRT' if 'nrt' in versions.values() else 'MY',      # NRT if any layer is still provisional
             'l3': round(float((l3_codes > 0).sum() / sea_pixels * 100), 1),
             'l4': round(float((l4_codes > 0).sum() / sea_pixels * 100), 1),
+            't': round(float((tur_codes > 0).sum() / sea_pixels * 100), 1),
+            'tmed': round(float(np.median(tur[SEA & (tur_codes > 0)])), 3) if (tur_codes > 0).any() else None,
         }
         made += 1
         print(day, '| L3', versions['l3'], index['zile'][day]['l3'], '% clear | L4', versions['l4'], index['zile'][day]['l4'], '%')
