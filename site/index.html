@@ -30,7 +30,11 @@ h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;letter-spacing:-.0
 .lang button[aria-pressed=true]{background:#e6f1f5;color:var(--deep)}
 .hero{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 85% 0%,#164a63 0%,var(--deep) 45%,var(--abyss) 100%);color:#eef6f8;padding-top:clamp(28px,4vw,56px);padding-bottom:clamp(84px,9vw,120px)}
 .hero .wrap{position:relative;z-index:2}
-.hero .contours{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.16;pointer-events:none}
+.hero .fig{position:absolute;left:0;top:0;z-index:0;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 18%,#000 58%);mask-image:linear-gradient(90deg,transparent 18%,#000 58%)}
+.hero .fig-trails{mix-blend-mode:screen}
+.hero{min-height:clamp(460px,60vh,640px)}
+.hero .figcap{margin:26px 0 0;max-width:52ch;font-size:12.5px;line-height:1.5;color:#9fc3cc;padding-left:12px;border-left:1px solid rgba(207,230,227,.25)}
+@media (max-width:760px){.hero .fig{opacity:.3;-webkit-mask-image:none;mask-image:none}.hero .figcap{max-width:none}}
 .hero .sea{position:absolute;left:0;right:0;bottom:-1px;height:clamp(70px,8vw,110px);z-index:1;pointer-events:none}
 .hero .sea svg{position:absolute;bottom:0;left:0;width:200%;height:100%}
 .hero .w1{animation:drift 38s linear infinite;opacity:.35}
@@ -171,10 +175,6 @@ ul.clean li{margin:6px 0}
   <p data-i="heroP"></p>
   <div class="stamp" id="stamp" aria-live="polite"></div>
 </div>
-  <svg class="contours" aria-hidden="true" viewBox="0 0 1200 400" preserveAspectRatio="none"><g fill="none" stroke="#cfe6e3" stroke-width="1">
-    <path d="M-20 60 C200 20 380 110 600 70 S980 10 1220 60"/><path d="M-20 120 C220 80 400 170 620 130 S990 70 1220 125"/>
-    <path d="M-20 185 C240 140 420 235 640 190 S1000 135 1220 190"/><path d="M-20 250 C260 205 440 300 660 255 S1010 200 1220 255"/>
-    <path d="M-20 315 C280 270 460 365 680 320 S1020 265 1220 320"/></g></svg>
   <div class="sea" aria-hidden="true">
     <svg class="w1" viewBox="0 0 2400 110" preserveAspectRatio="none"><path fill="#2a6f86" d="M0 52 C150 22 300 82 450 52 S750 22 900 52 S1200 82 1350 52 S1650 22 1800 52 S2100 82 2250 52 S2400 40 2400 40 V110 H0Z"/></svg>
     <svg class="w2" viewBox="0 0 2400 110" preserveAspectRatio="none"><path fill="#1c5670" d="M0 66 C200 40 400 92 600 66 S1000 40 1200 66 S1600 92 1800 66 S2200 40 2400 66 V110 H0Z"/></svg>
@@ -310,5 +310,6 @@ ul.clean li{margin:6px 0}
 
 <script src="texts.js"></script>
 <script src="app.js"></script>
+<script src="hero.js"></script>
 </body>
 </html>
