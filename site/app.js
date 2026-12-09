@@ -47,8 +47,8 @@ function groups(){const m=S.meta;if(!m)return[];const a=[];
  (m.furtuni||[]).forEach((f,i)=>a.push({k:"f"+i,lab:`${t("grpStorm")} · ${srange(f.start,f.sfarsit)}`,sm:t("nd")(f.zile.length)}));
  if(m.senin)a.push({k:"senin",lab:`${t("clear")} · ${fdate(m.senin.zi)}`,sm:pct(m.senin[S.var].acoperire)});
  if(m.vara)a.push({k:"vara",lab:`${t("summer")} · ${fdate(m.vara.zi)}`,sm:pct(m.vara[S.var].acoperire)});
- if(DYN.corDay)a.push({k:"cor",lab:`${t("grpCor")} · ${fdate(DYN.corDay)}`,sm:"L3 + L4"}); // [DeltaView live]
- if(DYN.prog)a.push({k:"prog",lab:`${t("grpProg")} · ${fdate(DYN.prog[0].zi)}`,sm:t("progSm")});
+ if(DYN.corDay&&S.var=="chl")a.push({k:"cor",lab:`${t("grpCor")} · ${fdate(DYN.corDay)}`,sm:"L3 + L4"}); // [DeltaView live]
+ if(DYN.prog&&S.var=="chl")a.push({k:"prog",lab:`${t("grpProg")} · ${fdate(DYN.prog[0].zi)}`,sm:t("progSm")});
  return a}
 const srange=(a,b)=>{const [y1,m1,d1]=a.split("-"),[y2,m2,d2]=b.split("-");return L=="ro"?`${d1}–${d2}.${m2}.${y2}`:`${d1}–${d2}/${m2}/${y2}`};
 const storm=()=>/^f\d/.test(S.group)?S.meta.furtuni[+S.group.slice(1)]:null;
@@ -157,7 +157,8 @@ new ResizeObserver(()=>drawCB()).observe($("cbCv"));
 $("stBody").addEventListener("click",e=>{const tr=e.target.closest("tr[data-d]");if(tr){S.idx=+tr.dataset.d;onDay()}});
 $("verBody").addEventListener("click",e=>{const tr=e.target.closest("tr[data-s]");if(tr)focusProbe(tr.dataset.s)});
 $("vChl").onclick=()=>{S.var="chl";$("vChl").setAttribute("aria-pressed",true);$("vTur").setAttribute("aria-pressed",false);S.age=false;$("age").checked=false;renderAll()};
-$("vTur").onclick=()=>{S.var="tur";$("vTur").setAttribute("aria-pressed",true);$("vChl").setAttribute("aria-pressed",false);S.age=false;$("age").checked=false;renderAll()};
+$("vTur").onclick=()=>{S.var="tur";if(S.group=="cor"||S.group=="prog"){S.group=S.meta.compozit?"compozit":"vara";S.idx=0;stopPlay()} // [DeltaView live] chlorophyll-only views
+ $("vTur").setAttribute("aria-pressed",true);$("vChl").setAttribute("aria-pressed",false);S.age=false;$("age").checked=false;renderAll()};
 $("age").onchange=e=>{S.age=e.target.checked;renderStats();build()};
 $("bRo").onclick=()=>{L="ro";try{localStorage.setItem("dv_lang",L)}catch(e){}applyLang()};$("bEn").onclick=()=>{L="en";try{localStorage.setItem("dv_lang",L)}catch(e){}applyLang()};
 
